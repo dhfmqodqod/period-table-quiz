@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>원소 퀴즈</title>
+
+<style>
+
+body{
+font-family:sans-serif;
+text-align:center;
+background:#f4f4f4;
+}
+
+.quizbox{
+background:white;
+width:450px;
+margin:auto;
+margin-top:60px;
+padding:30px;
+border-radius:10px;
+box-shadow:0 0 10px rgba(0,0,0,0.2);
+}
+
+input{
+font-size:22px;
+width:150px;
+text-align:center;
+margin-top:10px;
+}
+
+button{
+margin-top:15px;
+padding:6px 14px;
+font-size:16px;
+}
+
+.result{
+margin-top:15px;
+font-weight:bold;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="quizbox">
+
+<h2>원소 퀴즈</h2>
+
+<p id="type"></p>
+
+<h3 id="question"></h3>
+
+<input id="answer" autocomplete="off">
+
+<br>
+
+<button onclick="check()">정답 확인</button>
+<button onclick="nextQuestion()">다음 문제</button>
+
+<div class="result" id="result"></div>
+
+<p id="score"></p>
+
+</div>
+
+<script>
+
+const elements=[
+{name:"수소",sym:"H",hints:["가장 가벼운 원소","우주에서 가장 많은 원소","연료로 사용","비금속"]},
+{name:"헬륨",sym:"He",hints:["비활성기체","풍선에 사용","반응 거의 없음","18족"]},
+{name:"리튬",sym:"Li",hints:["알칼리 금속","물과 반응","배터리 재료","1족"]},
+{name:"베릴륨",sym:"Be",hints:["2족 금속","가볍고 단단","항공 소재"]},
+{name:"붕소",sym:"B",hints:["준금속","반도체","13족"]},
+{name:"탄소",sym:"C",hints:["생명 구성 원소","다이아몬드","흑연","비금속"]},
+{name:"질소",sym:"N",hints:["공기 78%","비료 원료","비금속"]},
+{name:"산소",sym:"O",hints:["호흡에 필요","연소에 필요","공기 약 21%"]},
+{name:"플루오린",sym:"F",hints:["할로젠","반응성 매우 큼","치약 성분"]},
+{name:"네온",sym:"Ne",hints:["비활성기체","네온사인","18족"]},
+{name:"나트륨",sym:"Na",hints:["알칼리 금속","식염 성분","물과 격렬 반응"]},
+{name:"마그네슘",sym:"Mg",hints:["2족 금속","가벼운 금속","밝은 불꽃"]},
+{name:"알루미늄",sym:"Al",hints:["가벼운 금속","캔 재료","부식에 강함"]},
+{name:"규소",sym:"Si",hints:["준금속","반도체","전자제품"]},
+{name:"인",sym:"P",hints:["DNA 구성","비료 성분","비금속"]},
+{name:"황",sym:"S",hints:["노란 고체","화산","16족"]},
+{name:"염소",sym:"Cl",hints:["할로젠","소독","17족"]},
+{name:"아르곤",sym:"Ar",hints:["비활성기체","전구","18족"]},
+{name:"칼륨",sym:"K",hints:["알칼리 금속","비료","물과 반응"]},
+{name:"칼슘",sym:"Ca",hints:["뼈 구성","석회석","2족"]}
+]
+
+let shuffled=[...elements].sort(()=>Math.random()-0.5)
+
+let index=0
+let score=0
+let currentElement=null
+let mode=0
+
+const question=document.getElementById("question")
+const result=document.getElementById("result")
+const scoreBox=document.getElementById("score")
+const type=document.getElementById("type")
+const input=document.getElementById("answer")
+
+function newQuestion(){
+
+if(index>=shuffled.length){
+
+question.innerText="퀴즈 종료!"
+scoreBox.innerText="점수 : "+score+" / "+shuffled.length
+return
+
+}
+
+result.innerText=""
+input.value=""
+
+currentElement=shuffled[index]
+
+mode=Math.floor(Math.random()*2)
+
+if(mode===0){
+
+type.innerText="원소 이름 → 원소기호 맞추기"
+question.innerText=currentElement.name
+
+}else{
+
+type.innerText="특징 → 원소 맞추기"
+
+let hints=[...currentElement.hints]
+.sort(()=>Math.random()-0.5)
+.slice(0,3)
+
+question.innerHTML=hints.join("<br>")
+
+}
+
+input.focus()
+
+}
+
+function check(){
+
+let ans=input.value.trim()
+
+let correct=false
+
+if(mode===0){
+
+if(ans===currentElement.sym){
+correct=true
+}
+
+}else{
+
+if(
+ans===currentElement.sym ||
+ans===currentElement.name
+){
+correct=true
+}
+
+}
+
+if(correct){
+
+result.innerText="정답!"
+score++
+
+}else{
+
+result.innerText="오답! 정답: "+currentElement.name+" ("+currentElement.sym+")"
+
+}
+
+scoreBox.innerText="현재 점수: "+score
+
+}
+
+function nextQuestion(){
+
+index++
+
+newQuestion()
+
+}
+
+input.addEventListener("keydown",function(e){
+
+if(e.key==="Enter"){
+check()
+}
+
+})
+
+newQuestion()
+
+</script>
+
+</body>
+</html>
